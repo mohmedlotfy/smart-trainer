@@ -12,12 +12,12 @@ class WorkoutResultScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final feedback = ref.watch(exerciseFeedbackProvider);
+    final currentSession = ref.watch(currentSessionProvider);
     final history = ref.watch(workoutHistoryProvider);
-    final session = history.isNotEmpty ? history.last : WorkoutSessionStats(exerciseType: ExerciseType.squat, date: DateTime.now());
-    final accuracy = feedback.accuracyScore;
+    final session = currentSession ?? (history.isNotEmpty ? history.last : WorkoutSessionStats(exerciseType: ExerciseType.squat, date: DateTime.now()));
+    final accuracyPct = session.accuracy;
+    final accuracy = accuracyPct / 100.0;
     final repCount = session.reps;
-    final accuracyPct = (accuracy * 100).round();
 
     final durationStr = '${session.duration.inMinutes}:${(session.duration.inSeconds % 60).toString().padLeft(2, '0')}';
     final caloriesStr = '${session.calories}';

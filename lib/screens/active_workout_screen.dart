@@ -159,6 +159,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
       date: DateTime.now(),
     );
 
+    ref.read(currentSessionProvider.notifier).state = newSession;
     ref.read(workoutHistoryProvider.notifier).addSession(newSession);
 
     if (mounted) context.pushReplacement('/workout_result');

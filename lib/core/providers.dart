@@ -298,3 +298,11 @@ class WorkoutHistoryNotifier extends Notifier<List<WorkoutSessionStats>> {
 
 
 final workoutHistoryProvider = NotifierProvider<WorkoutHistoryNotifier, List<WorkoutSessionStats>>(WorkoutHistoryNotifier.new);
+
+class CurrentSessionNotifier extends Notifier<WorkoutSessionStats?> {
+  @override
+  WorkoutSessionStats? build() => null;
+  set state(WorkoutSessionStats? value) => super.state = value;
+}
+
+final currentSessionProvider = NotifierProvider<CurrentSessionNotifier, WorkoutSessionStats?>(CurrentSessionNotifier.new);
