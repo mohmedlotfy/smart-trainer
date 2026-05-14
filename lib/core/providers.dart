@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:smart_trainer/services/auth_service.dart';
 import 'package:smart_trainer/services/workout_service.dart';
 import 'step_counter_service.dart';
+import 'package:smart_trainer/services/health_connect_repository.dart';
 
 
 import 'ai/exercise_evaluator.dart';
@@ -306,3 +307,60 @@ class CurrentSessionNotifier extends Notifier<WorkoutSessionStats?> {
 }
 
 final currentSessionProvider = NotifierProvider<CurrentSessionNotifier, WorkoutSessionStats?>(CurrentSessionNotifier.new);
+
+// ─────────────────── Heart Rate (Health Connect) ───────────────────
+
+class HeartRateNotifier extends Notifier<double> {
+  StreamSubscription<double>? _subscription;
+
+  @override
+  double build() {
+    ref.onDispose(() {
+      debugPrint('🫀 [Provider] Disposing HeartRateNotifier...');
+      _subscription?.cancel();
+      HealthConnectRepository().stopPolling();
+    });
+    return 0.0; // 0 means "no data yet"
+  }
+
+  /// Start continuous polling from Health Connect (call when workout begins).
+  Future<void> startMonitoring() async {
+    debugPrint('🫀 [Provider] ══════════════════════════════════════');
+    debugPrint('🫀 [Provider] startMonitoring() called');
+    debugPrint('🫀 [Provider] ══════════════════════════════════════');
+
+    final repo = HealthConnectRepository();
+
+    // Step 1: Check if Health Connect is available
+    final available = await repo.checkHealthConnectAvailable();
+    debugPrint('🫀 [Provider] Health Connect available: $available');
+
+    // Step 2: Request permissions
+    if (!repo.isAuthorized) {
+      debugPrint('🫀 [Provider] Requesting permissions...');
+      final granted = await repo.requestPermissions();
+      debugPrint('🫀 [Provider] Permissions granted: $granted');
+    }
+
+    // Step 3: Start polling
+    repo.startPolling(intervalSeconds: 5);
+
+    // Step 4: Listen to stream
+    _subscription?.cancel();
+    _subscription = repo.heartRateStream.listen((hr) {
+      debugPrint('🫀 [Provider] Received HR update: $hr BPM → updating UI');
+      state = hr;
+    });
+  }
+
+  /// Stop polling (call when workout ends).
+  void stopMonitoring() {
+    debugPrint('🫀 [Provider] stopMonitoring() called');
+    _subscription?.cancel();
+    _subscription = null;
+    HealthConnectRepository().stopPolling();
+  }
+}
+
+final heartRateProvider =
+    NotifierProvider<HeartRateNotifier, double>(HeartRateNotifier.new);

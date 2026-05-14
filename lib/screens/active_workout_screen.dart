@@ -75,6 +75,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
         }
       });
 
+      // Start heart rate monitoring from Health Connect.
+      ref.read(heartRateProvider.notifier).startMonitoring();
+
       if (mounted) setState(() => _isInitializing = false);
     } catch (e) {
       if (mounted) {
@@ -131,6 +134,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
 
     final cameraService = ref.read(cameraServiceProvider);
     await cameraService.stopImageStream();
+
+    // Stop heart rate monitoring.
+    ref.read(heartRateProvider.notifier).stopMonitoring();
 
     final duration = _stopwatch.elapsed;
     final reps = ref.read(exerciseFeedbackProvider).repCount;
@@ -200,6 +206,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
     final poseResult = ref.watch(poseResultProvider);
     final feedback = ref.watch(exerciseFeedbackProvider);
     final cameraService = ref.watch(cameraServiceProvider);
+    final heartRate = ref.watch(heartRateProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -267,6 +274,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
                                     _stopwatch.stop();
                                     final cameraService = ref.read(cameraServiceProvider);
                                     cameraService.stopImageStream();
+                                    ref.read(heartRateProvider.notifier).stopMonitoring();
                                     context.pop();
                                   },
                                 ),
@@ -316,9 +324,9 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen>
                                 const Icon(LucideIcons.heart,
                                     color: AppColors.biometricRed, size: 18),
                                 const SizedBox(width: 8),
-                                const Text(
-                                  '0 BPM',
-                                  style: TextStyle(
+                                Text(
+                                  heartRate > 0 ? '${heartRate.round()} BPM' : '-- BPM',
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,

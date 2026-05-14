@@ -173,9 +173,9 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                             const Icon(LucideIcons.heart,
                                 color: AppColors.biometricRed, size: 18),
                             const SizedBox(width: 8),
-                            const Text(
-                              '0 BPM',
-                              style: TextStyle(
+                            Text(
+                              '${ref.watch(heartRateProvider).round()} BPM',
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,

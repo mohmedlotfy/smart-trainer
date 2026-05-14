@@ -5,7 +5,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.content.Context
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
@@ -27,7 +27,7 @@ import io.flutter.plugin.common.MethodChannel
  * This eliminates random phone movements while preserving
  * real-time responsiveness during actual walking.
  */
-class MainActivity : FlutterActivity(), SensorEventListener {
+class MainActivity : FlutterFragmentActivity(), SensorEventListener {
 
     companion object {
         private const val METHOD_CHANNEL = "com.smart_trainer/steps"

@@ -165,7 +165,7 @@ class DashboardScreen extends ConsumerWidget {
           _buildStatCard(context,
             icon: LucideIcons.heart,
             iconColor: AppColors.biometricRed,
-            value: '0',
+            value: '${ref.watch(heartRateProvider).round()}',
             label: 'BPM',
           ),
           const SizedBox(width: 12),

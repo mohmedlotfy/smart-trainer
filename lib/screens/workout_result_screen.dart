@@ -172,7 +172,7 @@ class WorkoutResultScreen extends ConsumerWidget {
                 childAspectRatio: 1.15,
                 children: [
                   _buildStatGridItem(context, LucideIcons.clock, 'Duration', durationStr, 'mins', AppColors.electricBlue),
-                  _buildStatGridItem(context, LucideIcons.heart, 'Avg BPM', '0', 'bpm', AppColors.biometricRed),
+                  _buildStatGridItem(context, LucideIcons.heart, 'Avg BPM', '${ref.watch(heartRateProvider).round()}', 'bpm', AppColors.biometricRed),
                   _buildStatGridItem(context, LucideIcons.flame, 'Calories', caloriesStr, 'kcal', Colors.orangeAccent),
                   _buildStatGridItem(context, LucideIcons.target, 'Reps', '$repCount', 'total', AppColors.neonGreen),
                 ],
